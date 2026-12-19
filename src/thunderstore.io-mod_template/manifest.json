@@ -1,0 +1,9 @@
+{
+  "name": "MenuFramework",
+  "version_number": "0.0.0",
+  "website_url": "https://github.com/ZacharyACoon/LethalCompany-Mod-MenuFramework",
+  "description": "A menu framework other mods use to add settings and UI menus.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

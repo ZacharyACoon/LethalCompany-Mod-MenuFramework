@@ -1,0 +1,32 @@
+# On a version tag (v1.2.3), builds the mod with the Docker script and publishes a GitHub release
+# with the DLL and Thunderstore zip as assets. The version comes from the tag (see Directory.Build.targets).
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          fetch-tags: true
+
+      - name: Build (DLL and Thunderstore zip)
+        shell: pwsh
+        run: ./docker-build-bepinex-mod.ps1
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
+            "$(ls build/bepinex/*.dll)#BepInEx Mod (Lethal Company\BepInEx\plugins)" \
+            "$(ls build/thunderstore.io/*.zip)#Thunderstore.io package .zip (for mod managers like r2modman)"
