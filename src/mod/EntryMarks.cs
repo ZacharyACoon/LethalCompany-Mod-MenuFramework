@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace MenuFramework
 {
     /// <summary>
-    /// Puts [ ] around the text of every button, so that it reads "> [Text]", and starts every line that has something to
+    /// Puts [ ] around the text of a button that shares its line with other text, so that it reads "Text [Button]", and starts every line that has something to
     /// click with "> ", like the game's own buttons, whether or not the mod wrote them. It goes after the line's indent. Greyed-out entries have it too, so a line doesn't move
     /// when it's enabled or disabled.
     /// </summary>
@@ -22,7 +22,20 @@ namespace MenuFramework
         // What a link shows: tags and spaces, a "> " if the mod wrote one, the text itself, and more tags and spaces.
         private static readonly Regex Label = new Regex("^((?:<[^<>]+>|\\s)*(?:>(?:<[^<>]+>|\\s)*)?)([^\\s<].*?)((?:<[^<>]+>|\\s)*)$");
 
-        public static string Add(string text) => string.Join("\n", text.Split('\n').Select(line => AddToLine(Link.Replace(line, AddBrackets))));
+        public static string Add(string text) =>
+            string.Join("\n", text.Split('\n').Select(line => AddToLine(Link.Replace(line, link => IsEmbedded(line, link) ? AddBrackets(link) : link.Value))));
+
+        /// <summary>
+        /// Whether the line has text of its own besides this link, such as "Filter players. [Ban List]", or other links. Only such
+        /// a button gets brackets, so it stands out from the text around it (Zac); a button on a line of its own, or in a table's column, doesn't.
+        /// </summary>
+        private static bool IsEmbedded(string line, Match link)
+        {
+            if (line.Contains("<pos=")) return false; // a table row: its buttons are a column of their own (Zac)
+            string rest = AnyTag.Replace(line.Remove(link.Index, link.Length), "").Trim();
+            if (rest.StartsWith(">", StringComparison.Ordinal)) rest = rest.Substring(1).Trim(); // the line's mark
+            return rest.Length > 0;
+        }
 
         /// <summary>
         /// Not around a text box or slider, or a link that is a table row. A link that starts with a bracket is a checkbox or

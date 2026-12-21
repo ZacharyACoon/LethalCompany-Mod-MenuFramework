@@ -82,7 +82,10 @@ namespace MenuFramework
         {
             edited = false;
             text = Fix(body, menu.Read());
-            hovered = null; // the highlight is redrawn on the new text next frame
+            // The highlight is redrawn on the new text next frame, if something is under the mouse there. Hidden till then,
+            // or it would stay where the old line was when nothing is (e.g. a click removed the row under the mouse).
+            hovered = null;
+            if (bar != null) bar.gameObject.SetActive(false);
             body.text = text;
             PlaceControls(body);
         }

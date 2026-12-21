@@ -12,7 +12,6 @@ namespace MenuFramework
     internal class TextSlider : InlineControl, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
     {
         public const string IdPrefix = MenuButtons.Prefix + "Slider_";
-        private const float HandleWidth = 4f;
 
         /// <summary>What a menu's content asked for.</summary>
         internal class Request
@@ -50,17 +49,11 @@ namespace MenuFramework
             Stretch(fill, 0f);
             self.AddPart(fill, 0.4f * strength);
 
-            RectTransform handleArea = AddRect(box, "HandleArea");
-            Stretch(handleArea, HandleWidth / 2f);
-            RectTransform handle = AddRect(handleArea, "Handle");
-            handle.sizeDelta = new Vector2(HandleWidth, 0f);
-            self.AddPart(handle, strength);
-
             Slider slider = box.gameObject.AddComponent<Slider>();
             slider.transition = Selectable.Transition.None;
             slider.navigation = new Navigation { mode = Navigation.Mode.None };
             slider.fillRect = fill;
-            slider.handleRect = handle;
+            // No handle (Zac): the fill shows the value, and a click or drag anywhere in the box sets it.
             slider.minValue = request.Min;
             slider.maxValue = request.Max;
             slider.SetValueWithoutNotify(request.Value);

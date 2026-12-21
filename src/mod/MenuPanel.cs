@@ -16,7 +16,7 @@ namespace MenuFramework
     ///   Title
     ///   Subtitle (optional)
     ///   content (scrolls when it doesn't fit)
-    ///   > [Back]
+    ///   > Back
     ///
     /// The menu that the Esc key opens has no title.
     /// Positions are worked out in the canvas's own units, which are the same size on both.
@@ -162,7 +162,7 @@ namespace MenuFramework
             }
 
             // Back is as far above the border's bottom as the title is below its top.
-            GameObject back = MenuButtons.Copy(template, root, "> [Back]", BackPressed);
+            GameObject back = MenuButtons.Copy(template, root, "> Back", BackPressed);
             float toCanvas = template.transform.lossyScale.y / canvasRect.lossyScale.y * TextScale; // button units to canvas units
             back.transform.localScale = Vector3.one * (toCanvas * BackScale);
             var backRect = (RectTransform)back.transform;

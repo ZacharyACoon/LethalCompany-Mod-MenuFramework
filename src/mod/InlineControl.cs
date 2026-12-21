@@ -60,12 +60,15 @@ namespace MenuFramework
             var face = body.font.faceInfo;
             float scale = (start.pointSize > 0f ? start.pointSize : body.fontSize) / face.pointSize * face.scale;
 
+            // It stops a space before what comes next (Zac): the width of the space that marks its place.
+            float space = start.xAdvance - start.origin;
+            if (space <= 0f) space = body.fontSize / 2f;
             float right = body.rectTransform.rect.xMax - body.margin.z;
             for (int i = character + 1; i < info.characterCount; i++)
             {
                 if (info.characterInfo[i].lineNumber != start.lineNumber) break;
                 if (!info.characterInfo[i].isVisible && !IsMark(info, i)) continue;
-                right = info.characterInfo[i].origin - body.fontSize;
+                right = info.characterInfo[i].origin - space;
                 break;
             }
             right = Mathf.Max(right, start.origin + body.fontSize * 2f);
