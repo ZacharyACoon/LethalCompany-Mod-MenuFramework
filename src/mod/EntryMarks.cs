@@ -5,7 +5,9 @@ using System.Text.RegularExpressions;
 namespace MenuFramework
 {
     /// <summary>
-    /// Puts [ ] around the text of a button that shares its line with other text, so that it reads "Text [Button]", and starts every line that has something to
+    /// The marks around what can be clicked. A button that performs an action has [ ] around it, and one that only opens a menu or goes back
+    /// hasn't (Zac): see <see cref="Menus.Button"/> and <see cref="Menus.Submenu"/>. A plain link doesn't say which it is: it gets
+    /// brackets when it shares its line with other text, so that it reads "Text [Button]". This also starts every line that has something to
     /// click with "> ", like the game's own buttons, whether or not the mod wrote them. It goes after the line's indent. Greyed-out entries have it too, so a line doesn't move
     /// when it's enabled or disabled.
     /// </summary>
@@ -13,6 +15,9 @@ namespace MenuFramework
     {
         /// <summary>The link id that <see cref="Menus.Disabled"/> gives to links, so they're known but not clickable.</summary>
         public const string DisabledId = MenuButtons.Prefix + "Disabled";
+
+        /// <summary>In a link's text: it gets no brackets. Taken out before the text is shown.</summary>
+        public const string NoBrackets = "<" + MenuButtons.Prefix + "NoBrackets>";
 
         private const string Mark = "> ";
         private static readonly Regex Tag = new Regex("\\G<[^<>\n]+>");
@@ -23,11 +28,20 @@ namespace MenuFramework
         private static readonly Regex Label = new Regex("^((?:<[^<>]+>|\\s)*(?:>(?:<[^<>]+>|\\s)*)?)([^\\s<].*?)((?:<[^<>]+>|\\s)*)$");
 
         public static string Add(string text) =>
-            string.Join("\n", text.Split('\n').Select(line => AddToLine(Link.Replace(line, link => IsEmbedded(line, link) ? AddBrackets(link) : link.Value))));
+            string.Join("\n", text.Split('\n').Select(line => AddToLine(Link.Replace(line, link => IsEmbedded(line, link) ? AddBrackets(link) : link.Value).Replace(NoBrackets, ""))));
+
+        /// <summary>The label in brackets, after its "> " if it has one. As it is if it has them already.</summary>
+        public static string Bracket(string label)
+        {
+            Match parts = Regex.Match(label ?? "", "^(\\s*(?:>\\s*)?)(.*?)(\\s*)$", RegexOptions.Singleline);
+            string text = parts.Groups[2].Value;
+            if (text.Length == 0 || text[0] == '[' && text[text.Length - 1] == ']') return label;
+            return $"{parts.Groups[1].Value}[{text}]{parts.Groups[3].Value}";
+        }
 
         /// <summary>
-        /// Whether the line has text of its own besides this link, such as "Filter players. [Ban List]", or other links. Only such
-        /// a button gets brackets, so it stands out from the text around it (Zac); a button on a line of its own, or in a table's column, doesn't.
+        /// Whether the line has text of its own besides this link, or other links. Only such a plain link gets brackets, so it stands out
+        /// from the text around it (Zac); one on a line of its own, or in a table's column, doesn't.
         /// </summary>
         private static bool IsEmbedded(string line, Match link)
         {
@@ -39,11 +53,12 @@ namespace MenuFramework
 
         /// <summary>
         /// Not around a text box or slider, or a link that is a table row. A link that starts with a bracket is a checkbox or
-        /// a radio button, or has them already.
+        /// a radio button, or has them already. A <see cref="Menus.Submenu"/> never gets them.
         /// </summary>
         private static string AddBrackets(Match link)
         {
             Group shown = link.Groups[2];
+            if (shown.Value.Contains(NoBrackets)) return link.Value;
             Match label = Label.Match(shown.Value);
             if (!label.Success || "[(".IndexOf(label.Groups[2].Value[0]) >= 0) return link.Value;
             if (shown.Value.Contains("<pos=") || InlineControl.IsId(link.Groups[1].Value)) return link.Value;

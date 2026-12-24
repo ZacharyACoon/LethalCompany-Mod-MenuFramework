@@ -215,6 +215,17 @@ namespace MenuFramework
 
         // ---------- text for menus ----------
 
+        /// <summary>
+        /// A button that performs an action as soon as it's clicked, e.g. "[Save]". The framework puts the brackets around the label,
+        /// unless it has them already. Clicks come to the menu's onClick with <paramref name="id"/>.
+        /// </summary>
+        public static string Button(string id, string label) => $"<link=\"{id}\">{EntryMarks.Bracket(label)}</link>";
+
+        /// <summary>
+        /// A button that only opens a submenu, e.g. "Ban List". It never gets brackets, also when it shares its line with other text.
+        /// </summary>
+        public static string Submenu(string id, string label) => $"<link=\"{id}\">{EntryMarks.NoBrackets}{label}</link>";
+
         private const string HeaderAlpha = "#40"; // a quarter of the text's strength
         private const int IndentWidth = 4;        // percent of the menu's width: about 4 characters
         private const int LineLength = 100;       // about how many characters fit across a menu

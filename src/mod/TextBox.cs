@@ -15,6 +15,7 @@ namespace MenuFramework
     {
         public const string IdPrefix = MenuButtons.Prefix + "TextBox_";
         private const float Inset = 4f;
+        private const float TextScale = 0.85f; // of the menu's text
 
         /// <summary>What a menu's content asked for.</summary>
         internal class Request
@@ -50,7 +51,7 @@ namespace MenuFramework
             RectTransform box = AddControl(body, "TextBox", place);
             Image back = box.gameObject.AddComponent<Image>();
             Color orange = MenuButtons.HighlightColor;
-            back.color = WithAlpha(orange, request.Disabled ? 0.1f : 0.25f);
+            back.color = WithAlpha(orange, request.Disabled ? 0.04f : 0.1f);
 
             RectTransform viewport = AddRect(box, "Viewport");
             Stretch(viewport, Inset);
@@ -96,10 +97,10 @@ namespace MenuFramework
 
         private static TMP_Text AddText(RectTransform viewport, TMP_Text like, string name)
         {
-            TextMeshProUGUI tmp = MenuText.Create(viewport, like, 1f, name);
+            TextMeshProUGUI tmp = MenuText.Create(viewport, like, TextScale, name);
             tmp.textStyle = TMP_Style.NormalStyle; // a style is rich text, which is off here
             tmp.richText = false;
-            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.alignment = TextAlignmentOptions.Left; // centers the font's line height; Midline centers the letters themselves, so a "g" moves the line
             Stretch(tmp.rectTransform, 0f);
             return tmp;
         }

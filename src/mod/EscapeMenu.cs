@@ -128,7 +128,7 @@ namespace MenuFramework
                     case "Resume": Add(button, MenuEntries.Resume, "Resume", 10, hidden: true); break;
                     case "InvitePlayers": AddInviteFriends(button); break;
                     case "Settings": Add(button, MenuEntries.Settings, "Settings", 60); break;
-                    case "Quit": Add(button, MenuEntries.Quit, "Quit", 80); break;
+                    case "Quit": Add(button, MenuEntries.Quit, "Quit", 80, action: true); break;
                     default: // another mod's
                         TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
                         string label = text != null && text.text != null ? text.text.Trim('>', ' ', '\n') : "";
@@ -139,8 +139,8 @@ namespace MenuFramework
         }
 
         /// <summary>An entry that does what the button does. It's greyed out when the button is, and gone when the button is.</summary>
-        private static void Add(Button button, string id, string label, int priority, bool hidden = false) =>
-            MainMenu.Add(id, label, priority, () => TextOf(button, label), _ => button.onClick.Invoke(), inGameOnly: true, hidden: hidden);
+        private static void Add(Button button, string id, string label, int priority, bool hidden = false, bool action = false) =>
+            MainMenu.Add(id, label, priority, () => TextOf(button, action ? EntryMarks.Bracket(label) : label), _ => button.onClick.Invoke(), inGameOnly: true, hidden: hidden);
 
         private static string TextOf(Button button, string label)
         {
